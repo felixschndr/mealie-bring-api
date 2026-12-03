@@ -70,7 +70,8 @@ class MealieHandler(LoggerMixin):
                 item for item in items_on_shopping_list if item["shoppingListId"] == self.shopping_list_uuid
             ]
 
-        return items_on_shopping_list
+        # The Mealie Recipes iOS app stores device metadata as shopping list items (see #109)
+        return [item for item in items_on_shopping_list if not (item.get("note") or "").startswith("mealie-recipes:")]
 
     def delete_items_from_shopping_list(self, items_on_shopping_list: list[dict]) -> None:
         item_ids = [item["id"] for item in items_on_shopping_list]

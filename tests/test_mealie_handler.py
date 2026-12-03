@@ -185,6 +185,26 @@ def test_get_items_on_shopping_list_without_uuid(mealie_handler, mock_requests):
     assert result[1]["id"] == "item2"
 
 
+def test_get_items_on_shopping_list_ignores_ios_app_metadata(mealie_handler, mock_requests):
+    mealie_handler.shopping_list_uuid = ""
+    mock_get, _ = mock_requests
+    mock_get.return_value.json.return_value = {
+        "items": [
+            {"id": "item1", "shoppingListId": "uuid1", "note": "", "display": "1 gram Berry"},
+            {
+                "id": "item2",
+                "shoppingListId": "uuid2",
+                "note": 'mealie-recipes:{"t":"dev","name":"iPhone"}',
+                "display": '1 mealie-recipes:{"t":"dev","name":"iPhone"}',
+            },
+        ]
+    }
+
+    result = mealie_handler.get_items_on_shopping_list()
+
+    assert [item["id"] for item in result] == ["item1"]
+
+
 def test_get_items_on_shopping_list_with_invalid_response(mealie_handler, mock_requests, caplog):
     mock_get, _ = mock_requests
     mock_response = mock_get.return_value
