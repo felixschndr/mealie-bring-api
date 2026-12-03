@@ -140,15 +140,9 @@ def test_try_api_key_failure(mock_env_getter, mock_response):
             mock_exit.assert_called_once_with(1)
 
 
-def test_get_items_on_shopping_list_with_uuid(mealie_handler, mock_requests):
+def test_get_items_on_shopping_list_with_uuid(mealie_handler, mock_requests, shopping_list_items):
     mock_get, _ = mock_requests
-    mock_response = mock_get.return_value
-    mock_response.json.return_value = {
-        "items": [
-            {"id": "item1", "shoppingListId": "test_uuid", "display": "1 gram Berry"},
-            {"id": "item2", "shoppingListId": "other_uuid", "display": "2 Apples"},
-        ]
-    }
+    mock_get.return_value.json.return_value = {"items": shopping_list_items}
 
     result = mealie_handler.get_items_on_shopping_list()
 
@@ -157,21 +151,13 @@ def test_get_items_on_shopping_list_with_uuid(mealie_handler, mock_requests):
         headers={"Authorization": f"Bearer {mealie_handler.mealie_api_key}"},
         timeout=20,
     )
-    assert len(result) == 1
-    assert result[0]["id"] == "item1"
-    assert result[0]["shoppingListId"] == "test_uuid"
+    assert result == [shopping_list_items[0]]
 
 
-def test_get_items_on_shopping_list_without_uuid(mealie_handler, mock_requests):
+def test_get_items_on_shopping_list_without_uuid(mealie_handler, mock_requests, shopping_list_items):
     mealie_handler.shopping_list_uuid = ""
     mock_get, _ = mock_requests
-    mock_response = mock_get.return_value
-    mock_response.json.return_value = {
-        "items": [
-            {"id": "item1", "shoppingListId": "uuid1", "display": "1 gram Berry"},
-            {"id": "item2", "shoppingListId": "uuid2", "display": "2 grams Apple"},
-        ]
-    }
+    mock_get.return_value.json.return_value = {"items": shopping_list_items}
 
     result = mealie_handler.get_items_on_shopping_list()
 
@@ -180,29 +166,28 @@ def test_get_items_on_shopping_list_without_uuid(mealie_handler, mock_requests):
         headers={"Authorization": f"Bearer {mealie_handler.mealie_api_key}"},
         timeout=20,
     )
-    assert len(result) == 2
-    assert result[0]["id"] == "item1"
-    assert result[1]["id"] == "item2"
+    assert result == shopping_list_items
 
 
-def test_get_items_on_shopping_list_ignores_ios_app_metadata(mealie_handler, mock_requests):
+def test_get_items_on_shopping_list_ignores_ios_app_metadata(mealie_handler, mock_requests, shopping_list_items):
+    # The Mealie Recipes iOS app stores device metadata as shopping list items (see #109)
+    note = 'mealie-recipes:{"t":"dev","id":"fe1c43bf-3732-4b66-b53f-50388fbd36c2","name":"iPhone"}'
+    ios_app_metadata_item = {
+        "id": "item3",
+        "shoppingListId": "other_uuid",
+        "quantity": 1.0,
+        "unit": None,
+        "food": None,
+        "note": note,
+        "display": f"1 {note}",
+    }
     mealie_handler.shopping_list_uuid = ""
     mock_get, _ = mock_requests
-    mock_get.return_value.json.return_value = {
-        "items": [
-            {"id": "item1", "shoppingListId": "uuid1", "note": "", "display": "1 gram Berry"},
-            {
-                "id": "item2",
-                "shoppingListId": "uuid2",
-                "note": 'mealie-recipes:{"t":"dev","name":"iPhone"}',
-                "display": '1 mealie-recipes:{"t":"dev","name":"iPhone"}',
-            },
-        ]
-    }
+    mock_get.return_value.json.return_value = {"items": [*shopping_list_items, ios_app_metadata_item]}
 
     result = mealie_handler.get_items_on_shopping_list()
 
-    assert [item["id"] for item in result] == ["item1"]
+    assert result == shopping_list_items
 
 
 def test_get_items_on_shopping_list_with_invalid_response(mealie_handler, mock_requests, caplog):
@@ -229,18 +214,13 @@ def test_get_items_on_shopping_list_with_html_as_response(mealie_handler, mock_r
     assert "The response from Mealie seems to be HTML. Please check your Mealie URL and API key." in caplog.text
 
 
-def test_delete_items_from_shopping_list(mealie_handler, mock_requests):
+def test_delete_items_from_shopping_list(mealie_handler, mock_requests, shopping_list_items):
     _, mock_delete = mock_requests
-    items_on_shopping_list = [
-        {"id": "item1", "shoppingListId": "uuid1", "display": "1 gram Berry"},
-        {"id": "item2", "shoppingListId": "uuid2", "display": "2 grams Apple"},
-        {"id": "item3", "shoppingListId": "uuid3", "display": "3 grams Orange"},
-    ]
 
-    mealie_handler.delete_items_from_shopping_list(items_on_shopping_list)
+    mealie_handler.delete_items_from_shopping_list(shopping_list_items)
 
-    assert mock_delete.call_count == 3
-    for i, item in enumerate(items_on_shopping_list):
+    assert mock_delete.call_count == len(shopping_list_items)
+    for i, item in enumerate(shopping_list_items):
         assert (
             mock_delete.call_args_list[i][1]["url"]
             == f"{mealie_handler.mealie_base_url}/api/households/shopping/items?ids={item['id']}"

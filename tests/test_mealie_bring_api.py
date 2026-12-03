@@ -135,9 +135,8 @@ def test_add_ingredients_to_bring_with_ingredients(mealie_app, first_ingredient,
     mealie_app.bring_handler.notify_users_about_changes_in_list.assert_called_once()
 
 
-def test_move_ingredients_from_shopping_list_to_bring(mealie_app):
-    items_on_shopping_list = [{"id": "1"}, {"id": "2"}]
-    mealie_app.mealie_handler.get_items_on_shopping_list.return_value = items_on_shopping_list
+def test_move_ingredients_from_shopping_list_to_bring(mealie_app, shopping_list_items):
+    mealie_app.mealie_handler.get_items_on_shopping_list.return_value = shopping_list_items
 
     with (
         patch("source.mealie_bring_api.Ingredient.from_raw_data") as mock_from_raw_data,
@@ -145,9 +144,9 @@ def test_move_ingredients_from_shopping_list_to_bring(mealie_app):
     ):
         mealie_app._move_ingredients_from_shopping_list_to_bring()
 
-    assert mock_from_raw_data.call_count == len(items_on_shopping_list)
+    assert mock_from_raw_data.call_count == len(shopping_list_items)
     mock_add_ingredients_to_bring.assert_called_once()
-    mealie_app.mealie_handler.delete_items_from_shopping_list.assert_called_once_with(items_on_shopping_list)
+    mealie_app.mealie_handler.delete_items_from_shopping_list.assert_called_once_with(shopping_list_items)
 
 
 def test_schedule_move_ingredients_starts_timer(mealie_app):

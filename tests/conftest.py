@@ -38,6 +38,22 @@ def ingredient_raw_base_data(food_name_singular: str, food_name_plural: str, uni
 
 
 @pytest.fixture
+def shopping_list_items(ingredient_raw_base_data: dict) -> list[dict]:
+    return [
+        {**ingredient_raw_base_data, "id": "item1", "shoppingListId": "test_uuid"},
+        {
+            "id": "item2",
+            "shoppingListId": "other_uuid",
+            "quantity": 2.0,
+            "unit": None,
+            "food": {"name": "Apple", "plural_name": "Apples"},
+            "note": "",
+            "display": "2 Apples",
+        },
+    ]
+
+
+@pytest.fixture
 def example_request(ingredient_raw_base_data: dict, unit: dict) -> dict:
     return {
         "action": {"action_type": "post"},
