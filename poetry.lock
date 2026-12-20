@@ -238,20 +238,21 @@ files = [
 
 [[package]]
 name = "bring-api"
-version = "1.1.2"
+version = "1.2.0"
 description = "Unofficial package to access Bring! shopping lists API."
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "bring_api-1.1.2-py3-none-any.whl", hash = "sha256:2b90ceb8271cf3333e448c1df98b760b2b9e978fe4765c600b289cda6e0607d9"},
-    {file = "bring_api-1.1.2.tar.gz", hash = "sha256:6e64d18ec91107cc29cd6445f06cebc50bb0fa24a766c5d073d0d30e9b217d28"},
+    {file = "bring_api-1.2.0-py3-none-any.whl", hash = "sha256:faca143eecb4c64608dfee8541b7b2bc17e8414d77f290ffc84cb1f8920724e3"},
+    {file = "bring_api-1.2.0.tar.gz", hash = "sha256:cab293d3d8c4e9079149e0ef2c9cdaf1861616ac7b1ad44ee2d2dadd941de0e3"},
 ]
 
 [package.dependencies]
-aiohttp = ">=3.10"
+aiohttp = ">=3.13.0"
 mashumaro = ">=3.13"
 orjson = ">=3.10"
+paho-mqtt = ">=2.1.0,<3"
 
 [[package]]
 name = "certifi"
@@ -1118,6 +1119,21 @@ files = [
 ]
 
 [[package]]
+name = "paho-mqtt"
+version = "2.2.0"
+description = "MQTT version 5.0/3.1.1 client class"
+optional = false
+python-versions = ">=3.9"
+groups = ["main"]
+files = [
+    {file = "paho_mqtt-2.2.0-py3-none-any.whl", hash = "sha256:3243630f7c2b05f71d1de8c6f59865eb04d3a59ae8c866e92377faed6753db4d"},
+    {file = "paho_mqtt-2.2.0.tar.gz", hash = "sha256:bcf706f03f1f49e0fc3ae166dc7b67ee35463496f8bdfd7c9c36181f6ba635c9"},
+]
+
+[package.extras]
+proxy = ["pysocks"]
+
+[[package]]
 name = "pluggy"
 version = "1.7.0"
 description = "plugin and hook calling mechanisms for python"
@@ -1555,4 +1571,4 @@ propcache = ">=0.2.1"
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.12"
-content-hash = "409e58f4097d1140e51b8664443e2945540e0f2c7c408f7a57a908f18d5465ab"
+content-hash = "225ed3c51df71adc3a2f76f5f18e9a91876a8a656f525605f6f8fd27c5d78cd2"
